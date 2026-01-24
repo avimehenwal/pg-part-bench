@@ -6,7 +6,7 @@
   "scripts": {
     "build": "tsc",
     "watch": "tsc -w",
-    "db:type:gen": "npx pgtyped --config=./pgTyped.config.json --watch",
+    "db:type:gen": "dotenv -e .env.local -- npx pgtyped --config=./pgTyped.config.json --watch",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "",
@@ -15,6 +15,7 @@
     "@pgtyped/cli": "^2.4.3",
     "@types/node": "^20.19.30",
     "@types/pg": "^8.6.6",
+    "dotenv-cli": "^11.0.0",
     "typescript": "^5.9.3"
   },
   "dependencies": {

@@ -8,11 +8,5 @@
   ],
   "srcDir": "./src/",
   "failOnError": false,
-  "camelCaseColumnNames": false,
-  "db": {
-    "host": "localhost",
-    "user": "avi",
-    "dbName": "avi",
-    "password": ""
-  }
+  "camelCaseColumnNames": false
 }

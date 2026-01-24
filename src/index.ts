@@ -41,21 +41,8 @@ function loadEnvFiles() {
 
 loadEnvFiles();
 
-export const client = new Client({
-  host: process.env.PGHOST || process.env.DB_HOST || "localhost",
-  user:
-    process.env.PGUSER ||
-    process.env.DB_USER ||
-    process.env.DB_USERNAME ||
-    "avi",
-  database:
-    process.env.PGDATABASE ||
-    process.env.DB_NAME ||
-    process.env.DB_DATABASE ||
-    "avi",
-  // password: process.env.PGPASSWORD || process.env.DB_PASSWORD || undefined,
-  port: process.env.PGPORT ? Number(process.env.PGPORT) : undefined,
-});
+
+export const client = new Client({ connectionString: process.env.DATABASE_URL });
 
 async function main() {
   await client.connect();
