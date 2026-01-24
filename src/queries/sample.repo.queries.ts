@@ -1,4 +1,4 @@
-/** Types generated for queries found in "src/queries/sample.sql" */
+/** Types generated for queries found in "src/queries/sample.repo.sql" */
 import { PreparedQuery } from '@pgtyped/runtime';
 
 /** 'GetAllTablesNamesInPublicSchema' parameters type */
