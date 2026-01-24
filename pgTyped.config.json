@@ -3,7 +3,7 @@
     {
       "mode": "sql",
       "include": "**/*.sql",
-      "emitTemplate": "{{dir}}/{{name}}.queries.ts"
+      "emitTemplate": "src/types/{{name}}.types.ts"
     }
   ],
   "srcDir": "./src/",

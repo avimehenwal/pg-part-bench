@@ -6,20 +6,20 @@
   "scripts": {
     "build": "tsc",
     "watch": "tsc -w",
-    "db:type:gen":"npx pgtyped --config=./pgTyped.config.json --watch",
+    "db:type:gen": "npx pgtyped --config=./pgTyped.config.json --watch",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "",
   "license": "ISC",
   "devDependencies": {
     "@pgtyped/cli": "^2.4.3",
-    "@types/node": "^20.11.19",
+    "@types/node": "^20.19.30",
     "@types/pg": "^8.6.6",
     "typescript": "^5.9.3"
   },
   "dependencies": {
     "@pgtyped/runtime": "^2.4.2",
-    "pg": "^8.17.2",
-    "dotenv": "^16.3.1"
+    "dotenv": "^16.3.1",
+    "pg": "^8.17.2"
   }
 }
