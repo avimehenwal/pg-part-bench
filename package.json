@@ -6,6 +6,7 @@
   "scripts": {
     "build": "tsc",
     "watch": "tsc -w",
+    "db:type:gen":"npx pgtyped --config=./config.json --watch",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "",

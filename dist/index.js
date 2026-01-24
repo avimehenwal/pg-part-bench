@@ -12,8 +12,12 @@ exports.client = new pg_1.Client({
 async function main() {
     await exports.client.connect();
     const tables = await sample_queries_1.getAllTablesNamesInPublicSchema.run(undefined, exports.client);
-    console.dir(tables, { depth: null });
+    // console.dir(tables, { depth: null });
     console.log(`Table name: ${tables[0].table_name}`);
+    const rows = await sample_queries_1.getTsDateByDeviceId.run({ deviceId: 1 }, exports.client);
+    console.dir(rows[2], { depth: null });
+    console.log(rows.length);
+    console.log(rows[0].time.toTimeString());
     await exports.client.end();
 }
 main();
