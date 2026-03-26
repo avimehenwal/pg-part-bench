@@ -1,9 +1,10 @@
 # Project Overview
 
-This repository demonstrates benchmarking time-series SQL against unpartitioned and pg_partman-partitioned PostgreSQL tables using pgTyped, a TypeScript API, and a SvelteKit + ECharts dashboard.
+This repository is a pnpm monorepo that benchmarks time-series SQL against unpartitioned and pg_partman-partitioned PostgreSQL tables using pgTyped, a TypeScript API, and a SvelteKit + ECharts dashboard.
 
 ## Tech Stack
 
+- pnpm workspaces (`apps/*`)
 - Node.js with TypeScript
 - PostgreSQL via `pg`
 - pgTyped for generated typed query wrappers from `.sql` files
@@ -12,11 +13,14 @@ This repository demonstrates benchmarking time-series SQL against unpartitioned 
 
 ## Repository Layout
 
-- `src/index.ts` starts the API and exposes benchmark endpoints.
-- `src/queries/*.sql` contains hand-authored SQL (including CTE-based benchmark queries).
-- `src/types/*.types.ts` contains generated pgTyped outputs.
-- `db/init/*.sql` bootstraps schema, large-volume seed data, and pg_partman setup.
-- `frontend/` contains the SvelteKit + ECharts application.
+- Root `package.json` orchestrates workspace scripts with `pnpm --filter`.
+- `apps/backend-pg-typed/` contains the benchmark API and pgTyped query/type generation:
+	- `src/index.ts` starts the API and exposes benchmark endpoints.
+	- `src/queries/*.sql` contains hand-authored SQL (including CTE-based benchmark queries).
+	- `src/types/*.types.ts` contains generated pgTyped outputs.
+- `apps/setup/` contains Docker/PostgreSQL lifecycle scripts.
+- `apps/setup/db/init/*.sql` bootstraps schema, large-volume seed data, and pg_partman setup.
+- `apps/frontend/` contains the SvelteKit + ECharts application.
 
 ## Data Model Notes
 
@@ -27,19 +31,19 @@ This repository demonstrates benchmarking time-series SQL against unpartitioned 
 
 ## Authoring Rules
 
-- Keep SQL in `src/queries/*.sql` and avoid embedding long SQL strings in TypeScript.
-- Treat `src/types/*.types.ts` as generated files. Regenerate via pgTyped instead of manual edits.
+- Keep SQL in `apps/backend-pg-typed/src/queries/*.sql` and avoid embedding long SQL strings in TypeScript.
+- Treat `apps/backend-pg-typed/src/types/*.types.ts` as generated files. Regenerate via pgTyped instead of manual edits.
 - Prefer CTE-based SQL for analytical benchmark queries to keep plans readable.
 - Keep API responses frontend-friendly by returning both timing metrics and query plan payloads.
 
 ## Commands
 
-- `npm run db:up` starts Docker PostgreSQL.
-- `npm run db:reset` recreates the volume and reruns bootstrap scripts.
-- `npm run db:type:gen` regenerates pgTyped outputs.
-- `npm run start` starts the benchmark API.
-- `npm run frontend:install` installs frontend dependencies.
-- `npm run frontend:dev` runs the SvelteKit dashboard.
+- `pnpm install` installs all workspace dependencies.
+- `pnpm db:up` starts Docker PostgreSQL.
+- `pnpm db:reset` recreates the volume and reruns bootstrap scripts.
+- `pnpm backend:type:gen` regenerates pgTyped outputs.
+- `pnpm backend:start` starts the benchmark API.
+- `pnpm frontend:dev` runs the SvelteKit dashboard.
 
 ## Copilot Guidance
 

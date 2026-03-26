@@ -1,5 +1,5 @@
 {
-  "name": "@pg-typed-demo/backend-pg-typed",
+  "name": "backend",
   "version": "1.0.0",
   "private": true,
   "description": "Express API with pgTyped typed SQL queries for benchmarking",
