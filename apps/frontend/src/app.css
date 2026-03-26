@@ -22,3 +22,45 @@
     box-sizing: border-box;
   }
 }
+
+@layer utilities {
+  @keyframes loader-ring-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes loader-comet {
+    0%, 100% {
+      transform: translateX(0);
+      opacity: 0.35;
+    }
+
+    50% {
+      transform: translateX(0.9rem);
+      opacity: 1;
+    }
+  }
+
+  @keyframes loader-sheen {
+    from {
+      transform: translateX(-130%);
+    }
+
+    to {
+      transform: translateX(130%);
+    }
+  }
+
+  .loader-ring {
+    animation: loader-ring-spin 1.05s linear infinite;
+  }
+
+  .loader-comet {
+    animation: loader-comet 0.95s ease-in-out infinite;
+  }
+
+  .loader-sheen {
+    animation: loader-sheen 1.8s ease-in-out infinite;
+  }
+}

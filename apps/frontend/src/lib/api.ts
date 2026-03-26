@@ -66,6 +66,40 @@ export type ScenariosResponse = {
   };
 };
 
+export type GranularWindowData = {
+  windowLabel: string;
+  windowHours: number;
+  unpartitionedDurations: number[];
+  partitionedDurations: number[];
+  unpartitionedAvgMs: number;
+  partitionedAvgMs: number;
+  pctChange: number;
+  bucketCount: number;
+  unpartitionedPlan: unknown;
+  partitionedPlan: unknown;
+};
+
+export type GranularityData = {
+  id: string;
+  label: string;
+  truncUnit: string;
+  description: string;
+  insight: string;
+  windows: GranularWindowData[];
+  summary: {
+    fastestWindowLabel: string;
+    slowestWindowLabel: string;
+    avgPctChange: number;
+    bestPctChange: number;
+    worstPctChange: number;
+  };
+};
+
+export type GranularResponse = {
+  request: { runs: number; toTs: string };
+  granularities: GranularityData[];
+};
+
 const API_BASE = () => import.meta.env.VITE_BENCHMARK_API_BASE_URL ?? 'http://localhost:4000';
 
 export async function fetchBenchmark(params: {
@@ -107,4 +141,14 @@ export async function fetchScenarios(params: {
   }
 
   return (await response.json()) as ScenariosResponse;
+}
+
+export async function fetchGranular(params: { runs: number }): Promise<GranularResponse> {
+  const search = new URLSearchParams({ runs: String(params.runs) });
+  const response = await fetch(`${API_BASE()}/api/granular?${search.toString()}`);
+  if (!response.ok) {
+    const body = await response.text().catch(() => '');
+    throw new Error(`Granular request failed ${response.status}: ${body}`);
+  }
+  return (await response.json()) as GranularResponse;
 }
