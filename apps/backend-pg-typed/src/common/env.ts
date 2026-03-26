@@ -10,7 +10,7 @@ export function loadEnvFiles() {
     files.push(".env.production");
   }
 
-  const workspaceRootEnv = path.resolve(__dirname, "../../../../.env.local");
+  const workspaceRootEnv = path.resolve(__dirname, "../../../.env.local");
   const packageEnv = path.join(cwd, ".env.local");
   const primaryEnvPath = fs.existsSync(packageEnv) ? packageEnv : workspaceRootEnv;
 
@@ -23,7 +23,7 @@ export function loadEnvFiles() {
   for (const file of files) {
     const envPath = fs.existsSync(path.join(cwd, file))
       ? path.join(cwd, file)
-      : path.resolve(__dirname, `../../../../${file}`);
+      : path.resolve(__dirname, `../../../${file}`);
 
     if (!fs.existsSync(envPath)) {
       continue;

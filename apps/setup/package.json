@@ -10,6 +10,8 @@
     "db:seed:file": "bash ./db/generate-seed-csv.sh",
     "db:seed": "bash ./db/seed-from-csv.sh",
     "db:provision": "pnpm db:reset && pnpm db:seed",
-    "db:logs": "docker compose --env-file ../../.env.local logs -f postgres"
+    "db:logs": "docker compose --env-file ../../.env.local logs -f postgres",
+    "jaeger:up": "docker compose --env-file ../../.env.local up -d jaeger",
+    "jaeger:logs": "docker compose --env-file ../../.env.local logs -f jaeger"
   }
 }
