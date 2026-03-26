@@ -22,17 +22,23 @@ function loadEnvFiles() {
     files.push(".env.production");
   }
 
-  // Ensure required local env file exists before proceeding
-  const localFp = path.join(cwd, ".env.local");
+  // Support workspace root .env.local as fallback (monorepo layout)
+  const workspaceRootFp = path.resolve(__dirname, "../../../.env.local");
+  const localFp = fs.existsSync(path.join(cwd, ".env.local"))
+    ? path.join(cwd, ".env.local")
+    : workspaceRootFp;
+
   if (!fs.existsSync(localFp)) {
     console.error(
-      `Required environment file not found: ${localFp}\nCreate a .env.local file and retry.`,
+      `Required environment file not found. Tried:\n  ${path.join(cwd, ".env.local")}\n  ${workspaceRootFp}\nCreate a .env.local file at the workspace root or package root and retry.`,
     );
     process.exit(1);
   }
 
   for (const file of files) {
-    const fp = path.join(cwd, file);
+    const fp = fs.existsSync(path.join(cwd, file))
+      ? path.join(cwd, file)
+      : path.resolve(__dirname, `../../../${file}`);
 
     if (fs.existsSync(fp)) {
       console.log(`Loading environment variables from ${fp}`);

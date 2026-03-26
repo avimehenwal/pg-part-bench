@@ -1,0 +1,12 @@
+{
+  "name": "@pg-typed-demo/setup",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Docker, PostgreSQL setup and database management scripts",
+  "scripts": {
+    "db:up": "docker compose --env-file ../../.env.local up -d postgres",
+    "db:down": "docker compose --env-file ../../.env.local down",
+    "db:reset": "docker compose --env-file ../../.env.local down -v && docker compose --env-file ../../.env.local up -d postgres",
+    "db:logs": "docker compose --env-file ../../.env.local logs -f postgres"
+  }
+}

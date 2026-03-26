@@ -1,39 +1,19 @@
 {
-  "name": "pg_typed_demo",
+  "name": "pg-typed-demo",
   "version": "1.0.0",
-  "description": "Raw SQL benchmark demo with TypeScript, pgTyped, and SvelteKit",
-  "main": "index.js",
+  "private": true,
+  "description": "Raw SQL benchmark demo with TypeScript, pgTyped, and SvelteKit – pnpm monorepo",
   "scripts": {
-    "build": "rm -rf dist && tsc",
-    "watch": "tsc -w",
-    "start": "npm run build && node dist/index.js",
-    "api:dev": "npm run watch",
-    "db:up": "docker compose up -d postgres",
-    "db:down": "docker compose down",
-    "db:reset": "docker compose down -v",
-    "db:type:gen": "dotenv -e .env.local -- npx pgtyped --config=./pgTyped.config.json",
-    "db:type:gen:watch": "dotenv -e .env.local -- npx pgtyped --config=./pgTyped.config.json --watch",
-    "frontend:install": "npm --prefix frontend install",
-    "frontend:dev": "npm --prefix frontend run dev",
-    "frontend:build": "npm --prefix frontend run build",
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "author": "",
-  "license": "ISC",
-  "devDependencies": {
-    "@pgtyped/cli": "^2.4.3",
-    "@types/cors": "^2.8.19",
-    "@types/express": "^5.0.6",
-    "@types/node": "^20.19.30",
-    "@types/pg": "^8.6.6",
-    "dotenv-cli": "^11.0.0",
-    "typescript": "^5.9.3"
-  },
-  "dependencies": {
-    "@pgtyped/runtime": "^2.4.2",
-    "cors": "^2.8.6",
-    "dotenv": "^16.3.1",
-    "express": "^5.2.1",
-    "pg": "^8.17.2"
+    "db:up": "pnpm --filter @pg-typed-demo/setup db:up",
+    "db:down": "pnpm --filter @pg-typed-demo/setup db:down",
+    "db:reset": "pnpm --filter @pg-typed-demo/setup db:reset",
+    "backend:build": "pnpm --filter @pg-typed-demo/backend-pg-typed build",
+    "backend:start": "pnpm --filter @pg-typed-demo/backend-pg-typed start",
+    "backend:dev": "pnpm --filter @pg-typed-demo/backend-pg-typed dev",
+    "backend:type:gen": "pnpm --filter @pg-typed-demo/backend-pg-typed type:gen",
+    "backend:type:gen:watch": "pnpm --filter @pg-typed-demo/backend-pg-typed type:gen:watch",
+    "frontend:dev": "pnpm --filter @pg-typed-demo/frontend dev",
+    "frontend:build": "pnpm --filter @pg-typed-demo/frontend build",
+    "frontend:preview": "pnpm --filter @pg-typed-demo/frontend preview"
   }
 }

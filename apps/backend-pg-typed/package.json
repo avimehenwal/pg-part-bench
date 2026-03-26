@@ -1,0 +1,31 @@
+{
+  "name": "@pg-typed-demo/backend-pg-typed",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Express API with pgTyped typed SQL queries for benchmarking",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "rm -rf dist && tsc",
+    "watch": "tsc -w",
+    "start": "pnpm run build && node dist/index.js",
+    "dev": "pnpm run watch",
+    "type:gen": "dotenv -e ../../.env.local -- npx pgtyped --config=./pgTyped.config.json",
+    "type:gen:watch": "dotenv -e ../../.env.local -- npx pgtyped --config=./pgTyped.config.json --watch"
+  },
+  "devDependencies": {
+    "@pgtyped/cli": "^2.4.3",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^20.19.30",
+    "@types/pg": "^8.6.6",
+    "dotenv-cli": "^11.0.0",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@pgtyped/runtime": "^2.4.2",
+    "cors": "^2.8.6",
+    "dotenv": "^16.3.1",
+    "express": "^5.2.1",
+    "pg": "^8.17.2"
+  }
+}
