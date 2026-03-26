@@ -45,6 +45,15 @@ This repository is a pnpm monorepo that benchmarks time-series SQL against unpar
 - `pnpm backend:start` starts the benchmark API.
 - `pnpm frontend:dev` runs the SvelteKit dashboard.
 
+## Frontend Guidelines
+
+- For database-related frontend data fetching, use SvelteKit remote functions: https://svelte.dev/docs/kit/remote-functions
+- Use ECharts for all charting and data visualization in the frontend.
+- Use typed Svelte Context API patterns for shared state management.
+- Use Svelte 5 runes syntax only; avoid legacy Svelte 3/4 reactive patterns.
+- Implement sane chart interactions, including subtle micro-animations where they improve readability.
+- Use Tailwind CSS for styling and use `tailwind-merge` to compose/merge utility classes safely.
+
 ## Copilot Guidance
 
 - Always preserve parity between partitioned and unpartitioned benchmark data.

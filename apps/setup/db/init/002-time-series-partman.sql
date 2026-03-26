@@ -21,14 +21,4 @@ SELECT partman.create_parent(
 CREATE INDEX idx_time_series_data_partman_device_time
   ON public.time_series_data_partman (device_id, time DESC);
 
--- Load the exact same rows as the unpartitioned table from the shared stage table.
-INSERT INTO public.time_series_data_partman (device_id, time, cpu_usage, temperature, status)
-SELECT
-  stage.device_id,
-  stage.time,
-  stage.cpu_usage,
-  stage.temperature,
-  stage.status
-FROM public.time_series_seed_stage AS stage;
-
-DROP TABLE IF EXISTS public.time_series_seed_stage;
+-- Data is seeded separately via: pnpm db:seed
