@@ -37,10 +37,10 @@ export interface IGetTsDateByDeviceIdParams {
 
 /** 'GetTsDateByDeviceId' return type */
 export interface IGetTsDateByDeviceIdResult {
-  cpu_usage: number | null;
+  cpu_usage: string | null;
   device_id: number;
   status: string | null;
-  temperature: number | null;
+  temperature: string | null;
   time: Date;
 }
 

@@ -1,6 +1,9 @@
 services:
   postgres:
-    image: postgres:16
+    build:
+      context: .
+      dockerfile: db/Dockerfile
+    image: pg-typed-demo-postgres:16-partman
     container_name: pg-typed-demo-postgres
     restart: unless-stopped
     environment:

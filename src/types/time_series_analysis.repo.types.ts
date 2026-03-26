@@ -6,10 +6,10 @@ export type IGetLatestReadingPerDeviceParams = void;
 
 /** 'GetLatestReadingPerDevice' return type */
 export interface IGetLatestReadingPerDeviceResult {
-  cpu_usage: number | null;
+  cpu_usage: string | null;
   device_id: number;
   status: string | null;
-  temperature: number | null;
+  temperature: string | null;
   time: Date;
 }
 
