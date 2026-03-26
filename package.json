@@ -1,23 +1,29 @@
 {
   "name": "pg_typed_demo",
   "version": "1.0.0",
-  "description": "Raw SQL with TypeScript using pgTyped and PostgreSQL",
+  "description": "Raw SQL benchmark demo with TypeScript, pgTyped, and SvelteKit",
   "main": "index.js",
   "scripts": {
-    "build": "tsc",
+    "build": "rm -rf dist && tsc",
     "watch": "tsc -w",
     "start": "npm run build && node dist/index.js",
+    "api:dev": "npm run watch",
     "db:up": "docker compose up -d postgres",
     "db:down": "docker compose down",
     "db:reset": "docker compose down -v",
     "db:type:gen": "dotenv -e .env.local -- npx pgtyped --config=./pgTyped.config.json",
     "db:type:gen:watch": "dotenv -e .env.local -- npx pgtyped --config=./pgTyped.config.json --watch",
+    "frontend:install": "npm --prefix frontend install",
+    "frontend:dev": "npm --prefix frontend run dev",
+    "frontend:build": "npm --prefix frontend run build",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "",
   "license": "ISC",
   "devDependencies": {
     "@pgtyped/cli": "^2.4.3",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
     "@types/node": "^20.19.30",
     "@types/pg": "^8.6.6",
     "dotenv-cli": "^11.0.0",
@@ -25,7 +31,9 @@
   },
   "dependencies": {
     "@pgtyped/runtime": "^2.4.2",
+    "cors": "^2.8.6",
     "dotenv": "^16.3.1",
+    "express": "^5.2.1",
     "pg": "^8.17.2"
   }
 }

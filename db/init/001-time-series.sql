@@ -8,10 +8,20 @@ CREATE TABLE public.time_series_data (
 );
 
 CREATE INDEX idx_time_series_data_time ON public.time_series_data (time DESC);
+CREATE INDEX idx_time_series_data_device_time ON public.time_series_data (device_id, time DESC);
 
--- Seed 2,000,000 rows (2,000 devices x 1,000 minute-level readings each)
--- to provide a more realistic scale for analytics queries.
-INSERT INTO public.time_series_data (device_id, time, cpu_usage, temperature, status)
+CREATE UNLOGGED TABLE public.time_series_seed_stage (
+  device_id integer NOT NULL,
+  time timestamptz NOT NULL,
+  cpu_usage numeric(7, 3),
+  temperature numeric(6, 3),
+  status text,
+  PRIMARY KEY (device_id, time)
+);
+
+-- Target volume: 200,000,000 rows (20,000 devices x 10,000 minute-level readings).
+-- The unlogged staging table reduces WAL overhead while generating this volume.
+INSERT INTO public.time_series_seed_stage (device_id, time, cpu_usage, temperature, status)
 SELECT
   d.device_id,
   timestamptz '2026-01-01 00:00:00+00' + (s.reading_offset * interval '1 minute') AS time,
@@ -22,5 +32,14 @@ SELECT
     WHEN random() < 0.16 THEN 'warning'
     ELSE 'healthy'
   END AS status
-FROM generate_series(1, 2000) AS d(device_id)
-CROSS JOIN generate_series(0, 999) AS s(reading_offset);
+FROM generate_series(1, 20000) AS d(device_id)
+CROSS JOIN generate_series(0, 9999) AS s(reading_offset);
+
+INSERT INTO public.time_series_data (device_id, time, cpu_usage, temperature, status)
+SELECT
+  stage.device_id,
+  stage.time,
+  stage.cpu_usage,
+  stage.temperature,
+  stage.status
+FROM public.time_series_seed_stage AS stage;

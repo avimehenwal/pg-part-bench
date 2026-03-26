@@ -1,4 +1,8 @@
 node_modules
 
+frontend/.svelte-kit/
+frontend/node_modules/
+frontend/build/
+
 dist/**
 .env.local
