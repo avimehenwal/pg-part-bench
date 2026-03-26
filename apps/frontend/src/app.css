@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --color-surface: #f8fbff;
+    --color-card: #ffffff;
+    --color-border: #dbe3ee;
+    --color-gain: #0f766e;
+    --color-loss: #b91c1c;
+    --color-unpart: #3b82f6;
+    --color-part: #8b5cf6;
+  }
+
+  body {
+    font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+    background: radial-gradient(circle at top left, #f8fbff, #eef2f7 45%, #e6edf5);
+    color: #111827;
+    min-height: 100vh;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+}
