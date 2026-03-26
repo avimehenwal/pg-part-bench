@@ -7,7 +7,8 @@
     "db:up": "docker compose --env-file ../../.env.local up -d --wait postgres",
     "db:down": "docker compose --env-file ../../.env.local down",
     "db:reset": "docker compose --env-file ../../.env.local down -v && docker compose --env-file ../../.env.local up -d --wait postgres",
-    "db:seed": "docker exec -i pg-typed-demo-postgres psql -U demo -d demo < ./db/seed.sql",
+    "db:seed:file": "bash ./db/generate-seed-csv.sh",
+    "db:seed": "bash ./db/seed-from-csv.sh",
     "db:provision": "pnpm db:reset && pnpm db:seed",
     "db:logs": "docker compose --env-file ../../.env.local logs -f postgres"
   }
