@@ -6,16 +6,18 @@ This repository is a pnpm monorepo that benchmarks time-series SQL against unpar
 
 - pnpm workspaces (`apps/*`)
 - Node.js with TypeScript
+- NestJS with Express adapter for backend API
 - PostgreSQL via `pg`
 - pgTyped for generated typed query wrappers from `.sql` files
-- Express API for benchmark endpoints
 - SvelteKit + ECharts frontend for benchmark visualization
 
 ## Repository Layout
 
 - Root `package.json` orchestrates workspace scripts with `pnpm --filter`.
 - `apps/backend-pg-typed/` contains the benchmark API and pgTyped query/type generation:
-	- `src/index.ts` starts the API and exposes benchmark endpoints.
+	- `src/main.ts` bootstraps the NestJS API.
+	- `src/app.module.ts` wires controllers, services, and providers.
+	- `src/repositories/*.repository.ts` is the backend boundary for pgTyped query execution.
 	- `src/queries/*.sql` contains hand-authored SQL (including CTE-based benchmark queries).
 	- `src/types/*.types.ts` contains generated pgTyped outputs.
 - `apps/setup/` contains Docker/PostgreSQL lifecycle scripts.
@@ -31,6 +33,8 @@ This repository is a pnpm monorepo that benchmarks time-series SQL against unpar
 
 ## Authoring Rules
 
+- Use NestJS modules/controllers/services for backend features; avoid ad-hoc route wiring.
+- Keep pgTyped query execution in repository files (`src/repositories/*.repository.ts`) and keep services focused on orchestration/business logic.
 - Keep SQL in `apps/backend-pg-typed/src/queries/*.sql` and avoid embedding long SQL strings in TypeScript.
 - Treat `apps/backend-pg-typed/src/types/*.types.ts` as generated files. Regenerate via pgTyped instead of manual edits.
 - Prefer CTE-based SQL for analytical benchmark queries to keep plans readable.
