@@ -1,32 +1,33 @@
 /** Types generated for queries found in "src/queries/sample.repo.sql" */
 import { PreparedQuery } from '@pgtyped/runtime';
 
-/** 'GetAllTablesNamesInPublicSchema' parameters type */
-export type IGetAllTablesNamesInPublicSchemaParams = void;
+/** 'GetTablesInDemoSchemas' parameters type */
+export type IGetTablesInDemoSchemasParams = void;
 
-/** 'GetAllTablesNamesInPublicSchema' return type */
-export interface IGetAllTablesNamesInPublicSchemaResult {
+/** 'GetTablesInDemoSchemas' return type */
+export interface IGetTablesInDemoSchemasResult {
   table_name: string | null;
+  table_schema: string | null;
 }
 
-/** 'GetAllTablesNamesInPublicSchema' query type */
-export interface IGetAllTablesNamesInPublicSchemaQuery {
-  params: IGetAllTablesNamesInPublicSchemaParams;
-  result: IGetAllTablesNamesInPublicSchemaResult;
+/** 'GetTablesInDemoSchemas' query type */
+export interface IGetTablesInDemoSchemasQuery {
+  params: IGetTablesInDemoSchemasParams;
+  result: IGetTablesInDemoSchemasResult;
 }
 
-const getAllTablesNamesInPublicSchemaIR: any = {"usedParamSet":{},"params":[],"statement":"SELECT table_name\nFROM information_schema.tables\nWHERE table_schema = 'public'\n  AND table_type = 'BASE TABLE'"};
+const getTablesInDemoSchemasIR: any = {"usedParamSet":{},"params":[],"statement":"SELECT table_schema, table_name\nFROM information_schema.tables\nWHERE table_schema IN ('public', 'tpch')\n  AND table_type = 'BASE TABLE'"};
 
 /**
  * Query generated from SQL:
  * ```
- * SELECT table_name
+ * SELECT table_schema, table_name
  * FROM information_schema.tables
- * WHERE table_schema = 'public'
+ * WHERE table_schema IN ('public', 'tpch')
  *   AND table_type = 'BASE TABLE'
  * ```
  */
-export const getAllTablesNamesInPublicSchema = new PreparedQuery<IGetAllTablesNamesInPublicSchemaParams,IGetAllTablesNamesInPublicSchemaResult>(getAllTablesNamesInPublicSchemaIR);
+export const getTablesInDemoSchemas = new PreparedQuery<IGetTablesInDemoSchemasParams,IGetTablesInDemoSchemasResult>(getTablesInDemoSchemasIR);
 
 
 /** 'GetTsDateByDeviceId' parameters type */
@@ -49,12 +50,15 @@ export interface IGetTsDateByDeviceIdQuery {
   result: IGetTsDateByDeviceIdResult;
 }
 
-const getTsDateByDeviceIdIR: any = {"usedParamSet":{"deviceId":true},"params":[{"name":"deviceId","required":false,"transform":{"type":"scalar"},"locs":[{"a":71,"b":79}]}],"statement":"SELECT tsd.* FROM public.time_series_data AS tsd WHERE tsd.device_id = :deviceId"};
+const getTsDateByDeviceIdIR: any = {"usedParamSet":{"deviceId":true},"params":[{"name":"deviceId","required":false,"transform":{"type":"scalar"},"locs":[{"a":71,"b":79}]}],"statement":"SELECT tsd.*\nFROM public.time_series_data AS tsd\nWHERE tsd.device_id = :deviceId\nORDER BY tsd.time"};
 
 /**
  * Query generated from SQL:
  * ```
- * SELECT tsd.* FROM public.time_series_data AS tsd WHERE tsd.device_id = :deviceId
+ * SELECT tsd.*
+ * FROM public.time_series_data AS tsd
+ * WHERE tsd.device_id = :deviceId
+ * ORDER BY tsd.time
  * ```
  */
 export const getTsDateByDeviceId = new PreparedQuery<IGetTsDateByDeviceIdParams,IGetTsDateByDeviceIdResult>(getTsDateByDeviceIdIR);

@@ -1,13 +1,17 @@
 {
   "name": "pg_typed_demo",
   "version": "1.0.0",
-  "description": "",
+  "description": "Raw SQL with TypeScript using pgTyped and PostgreSQL",
   "main": "index.js",
   "scripts": {
     "build": "tsc",
     "watch": "tsc -w",
     "start": "npm run build && node dist/index.js",
-    "db:type:gen": "dotenv -e .env.local -- npx pgtyped --config=./pgTyped.config.json --watch",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down",
+    "db:reset": "docker compose down -v",
+    "db:type:gen": "dotenv -e .env.local -- npx pgtyped --config=./pgTyped.config.json",
+    "db:type:gen:watch": "dotenv -e .env.local -- npx pgtyped --config=./pgTyped.config.json --watch",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "",

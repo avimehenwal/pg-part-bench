@@ -3,9 +3,19 @@ import path from "path";
 import dotenv from "dotenv";
 import { Client } from "pg";
 import {
-  getAllTablesNamesInPublicSchema,
+  getTablesInDemoSchemas,
   getTsDateByDeviceId,
 } from "./types/sample.repo.types";
+import {
+  getHourlyAveragesForDevice,
+  getLatestReadingPerDevice,
+  getStatusCountsByDevice,
+} from "./types/time_series_analysis.repo.types";
+import {
+  getOrderCountByRegion,
+  getTopSuppliersByRevenue,
+  getTpchRevenueByMarketSegment,
+} from "./types/tpch.repo.types";
 
 function loadEnvFiles() {
   const cwd = process.cwd();
@@ -30,7 +40,11 @@ function loadEnvFiles() {
       console.log(`Loading environment variables from ${fp}`);
       try {
         const parsed = dotenv.parse(fs.readFileSync(fp));
-        Object.assign(process.env, parsed);
+        for (const [key, value] of Object.entries(parsed)) {
+          if (process.env[key] === undefined) {
+            process.env[key] = value;
+          }
+        }
       } catch (err) {
         console.error(`Failed to load ${fp}: ${err}`);
         process.exit(1);
@@ -41,22 +55,59 @@ function loadEnvFiles() {
 
 loadEnvFiles();
 
-
 export const client = new Client({ connectionString: process.env.DATABASE_URL });
+
+function printSection(title: string) {
+  console.log(`\n=== ${title} ===`);
+}
 
 async function main() {
   await client.connect();
 
-  const tables = await getAllTablesNamesInPublicSchema.run(undefined, client);
-  // console.dir(tables, { depth: null });
-  console.log(`Table name: ${tables[0].table_name}`);
+  try {
+    const tables = await getTablesInDemoSchemas.run(undefined, client);
+    printSection("Demo Tables");
+    console.table(tables);
 
-  const rows = await getTsDateByDeviceId.run({ deviceId: 1 }, client);
-  console.dir(rows[2], { depth: null });
-  console.log(rows.length);
-  console.log(rows[0].time.toTimeString());
+    const rows = await getTsDateByDeviceId.run({ deviceId: 1 }, client);
+    printSection("Raw Time Series Rows For Device 1");
+    console.table(rows);
 
-  await client.end();
+    const latestReadings = await getLatestReadingPerDevice.run(undefined, client);
+    printSection("Latest Reading Per Device");
+    console.table(latestReadings);
+
+    const hourlyAverages = await getHourlyAveragesForDevice.run(
+      { deviceId: 1 },
+      client,
+    );
+    printSection("Hourly Average Metrics For Device 1");
+    console.table(hourlyAverages);
+
+    const statusCounts = await getStatusCountsByDevice.run(undefined, client);
+    printSection("Status Counts By Device");
+    console.table(statusCounts);
+
+    const revenueBySegment = await getTpchRevenueByMarketSegment.run(
+      undefined,
+      client,
+    );
+    printSection("TPC-H Revenue By Market Segment");
+    console.table(revenueBySegment);
+
+    const orderCountByRegion = await getOrderCountByRegion.run(undefined, client);
+    printSection("TPC-H Orders By Region");
+    console.table(orderCountByRegion);
+
+    const topSuppliers = await getTopSuppliersByRevenue.run({ limit: 5 }, client);
+    printSection("TPC-H Top Suppliers By Revenue");
+    console.table(topSuppliers);
+  } finally {
+    await client.end();
+  }
 }
 
-main();
+main().catch((error) => {
+  console.error("Demo execution failed:", error);
+  process.exit(1);
+});

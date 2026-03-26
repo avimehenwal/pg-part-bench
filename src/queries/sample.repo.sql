@@ -1,7 +1,7 @@
-/* @name getAllTablesNamesInPublicSchema */
-SELECT table_name
+/* @name getTablesInDemoSchemas */
+SELECT table_schema, table_name
 FROM information_schema.tables
-WHERE table_schema = 'public'
+WHERE table_schema IN ('public', 'tpch')
   AND table_type = 'BASE TABLE';
 
 
@@ -9,4 +9,7 @@ WHERE table_schema = 'public'
 /* 
     @name getTsDateByDeviceId
  */
-SELECT tsd.* FROM public.time_series_data AS tsd WHERE tsd.device_id = :deviceId;
+SELECT tsd.*
+FROM public.time_series_data AS tsd
+WHERE tsd.device_id = :deviceId
+ORDER BY tsd.time;
