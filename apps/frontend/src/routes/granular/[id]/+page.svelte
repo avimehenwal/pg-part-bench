@@ -2,11 +2,12 @@
   import { page } from '$app/stores';
   import { onMount } from 'svelte';
   import { twMerge } from 'tailwind-merge';
-  import { fetchGranular, type GranularityData, type GranularWindowData } from '$lib/api';
+  import { fetchGranular, type GranularityData, type GranularWindowData, type GranularResponse } from '$lib/api';
   import WindowComparisonChart from '$lib/components/WindowComparisonChart.svelte';
   import PctDeltaLineChart from '$lib/components/PctDeltaLineChart.svelte';
   import DrilldownPanel from '$lib/components/DrilldownPanel.svelte';
   import Tooltip from '$lib/components/Tooltip.svelte';
+  import AnalysisCallout from '$lib/components/AnalysisCallout.svelte';
 
   const GRANULARITY_LABELS: Record<string, string> = {
     hourly: 'Hourly Samples',
@@ -25,7 +26,9 @@
   let loading = $state(false);
   let error = $state('');
   let granularity: GranularityData | null = $state(null);
+  let dataInfo: GranularResponse['dataInfo'] | null = $state(null);
   let selectedWindow: GranularWindowData | null = $state(null);
+  let showAnalysis = $state(true);
 
   async function run() {
     loading = true;
@@ -34,6 +37,7 @@
     try {
       const resp = await fetchGranular({ runs });
       granularity = resp.granularities.find((g) => g.id === granularityId) ?? null;
+      dataInfo = resp.dataInfo ?? null;
       if (!granularity) error = `Unknown granularity: ${granularityId}`;
     } catch (e) {
       error = (e as Error).message;
@@ -123,6 +127,23 @@
   {/if}
 
   {#if granularity}
+    <!-- Dataset info banner -->
+    {#if dataInfo}
+      <div class="flex flex-wrap gap-3 rounded-xl border border-sky-200 bg-sky-50/60 px-4 py-3 text-xs text-sky-900">
+        <span>📊 <strong>{dataInfo.totalRows.toLocaleString()}</strong> total rows</span>
+        <span class="text-sky-400">·</span>
+        <span>📅 <strong>{dataInfo.dateRange}</strong></span>
+        <span class="text-sky-400">·</span>
+        <span>🗂 <strong>{dataInfo.partitionCount}</strong> daily partitions</span>
+        <span class="text-sky-400">·</span>
+        <span>~<strong>{dataInfo.rowsPerPartition.toLocaleString()}</strong> rows/partition</span>
+        <Tooltip
+          text="Data is evenly spread across 91 daily pg_partman partitions. This allows meaningful partition pruning on narrow time windows while exposing planning overhead on wide scans."
+          position="right"
+        />
+      </div>
+    {/if}
+
     <!-- Insight callout -->
     <div class="flex gap-3 rounded-2xl border border-amber-200 bg-amber-50/60 px-5 py-4">
       <span class="text-xl shrink-0 mt-0.5">💡</span>
@@ -148,6 +169,15 @@
         </div>
       {/each}
     </section>
+
+    <!-- Summary analysis -->
+    <div class="rounded-2xl border border-violet-200 bg-violet-50/50 px-5 py-4 space-y-1.5">
+      <h2 class="text-sm font-bold text-violet-800 flex items-center gap-2">
+        🤖 AI Analysis
+        <span class="text-xs font-normal text-violet-500">(rule-based, from query plan data)</span>
+      </h2>
+      <p class="text-sm text-violet-900 leading-relaxed">{granularity.summary.analysisText}</p>
+    </div>
 
     <!-- Two charts side by side -->
     <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -178,6 +208,29 @@
       </div>
     </section>
 
+    <!-- Per-window analysis callouts -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-gray-700 flex items-center gap-2">
+          🤖 Per-window Analysis
+          <span class="text-xs font-normal text-gray-400">(derived from EXPLAIN ANALYZE plan)</span>
+        </h2>
+        <button
+          onclick={() => (showAnalysis = !showAnalysis)}
+          class="text-xs text-violet-600 hover:underline"
+        >
+          {showAnalysis ? 'Hide' : 'Show'}
+        </button>
+      </div>
+      {#if showAnalysis}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {#each granularity.windows as w}
+            <AnalysisCallout analysis={w.analysis} windowLabel={w.windowLabel} />
+          {/each}
+        </div>
+      {/if}
+    </section>
+
     <!-- Detail table -->
     <section class="rounded-2xl border border-[var(--color-border)] bg-white/90 overflow-hidden">
       <div class="px-5 py-3 border-b border-[var(--color-border)] flex items-center gap-2">
@@ -195,14 +248,13 @@
             <th class="text-right px-4 py-2 font-semibold">Unpart. avg</th>
             <th class="text-right px-4 py-2 font-semibold">Part. avg</th>
             <th class="text-right px-4 py-2 font-semibold">Δ %</th>
-            <th class="text-right px-4 py-2 font-semibold">Min / Max (ms)</th>
+            <th class="text-left px-4 py-2 font-semibold hidden sm:table-cell">Verdict</th>
           </tr>
         </thead>
         <tbody>
           {#each granularity.windows as w}
             {@const gain = w.pctChange >= 0}
             {@const isSelected = selectedWindow?.windowLabel === w.windowLabel}
-            {@const allMs = [...w.unpartitionedDurations, ...w.partitionedDurations]}
             <tr
               role="button"
               tabindex="0"
@@ -223,8 +275,8 @@
                   {gain ? '+' : ''}{w.pctChange.toFixed(1)}%
                 </span>
               </td>
-              <td class="px-4 py-3 text-right text-xs text-gray-400 font-mono">
-                {Math.min(...allMs).toFixed(1)} / {Math.max(...allMs).toFixed(1)}
+              <td class="px-4 py-3 text-xs text-gray-600 hidden sm:table-cell">
+                {w.analysis?.verdictLabel ?? '—'}
               </td>
             </tr>
           {/each}
@@ -235,6 +287,10 @@
     <!-- Drilldown for selected window -->
     {#if selectedWindow}
       <section id="window-drilldown">
+        <!-- Per-window analysis shown above drilldown -->
+        <div class="mb-4">
+          <AnalysisCallout analysis={selectedWindow.analysis} windowLabel={selectedWindow.windowLabel} />
+        </div>
         <DrilldownPanel
           scenario={toScenario(selectedWindow, granularity)}
           onClose={() => (selectedWindow = null)}
@@ -243,8 +299,9 @@
     {/if}
 
     <p class="text-xs text-center text-gray-400">
-      {granularity.label} · {runs} runs per window · data as of {new Date($page.url.searchParams.get('toTs') ?? Date.now()).toLocaleDateString()}
+      {granularity.label} · {runs} runs per window · 1 warm-up run discarded · data: {dataInfo?.dateRange ?? ''}
     </p>
   {/if}
 
 </main>
+

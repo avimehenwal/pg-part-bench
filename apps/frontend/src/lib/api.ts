@@ -66,6 +66,18 @@ export type ScenariosResponse = {
   };
 };
 
+export type WindowAnalysis = {
+  verdict: 'partitioned_faster' | 'similar' | 'partitioned_slower';
+  verdictLabel: string;
+  explanation: string;
+  partitionsScanned: number | null;
+  totalPartitions: number | null;
+  pruningPct: number | null;
+  planningTimeMs: number | null;
+  execTimeMs: number | null;
+  planningRatioPct: number | null;
+};
+
 export type GranularWindowData = {
   windowLabel: string;
   windowHours: number;
@@ -77,6 +89,7 @@ export type GranularWindowData = {
   bucketCount: number;
   unpartitionedPlan: unknown;
   partitionedPlan: unknown;
+  analysis: WindowAnalysis;
 };
 
 export type GranularityData = {
@@ -92,11 +105,18 @@ export type GranularityData = {
     avgPctChange: number;
     bestPctChange: number;
     worstPctChange: number;
+    analysisText: string;
   };
 };
 
 export type GranularResponse = {
   request: { runs: number; toTs: string };
+  dataInfo: {
+    totalRows: number;
+    dateRange: string;
+    partitionCount: number;
+    rowsPerPartition: number;
+  };
   granularities: GranularityData[];
 };
 

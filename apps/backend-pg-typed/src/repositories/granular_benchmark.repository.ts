@@ -66,6 +66,11 @@ export class GranularBenchmarkRepository {
     const pDurations: number[] = [];
     let bucketCount = 0;
 
+    // 1 warm-up pass (discarded) to prime OS page cache equally for both tables
+    await dataFn(params);
+    await partDataFn(params);
+
+    // Interleave U/P runs so both tables experience the same cache state
     for (let i = 0; i < runs; i++) {
       const uSpan = tracer.startSpan(`granular.${granularity}.unpartitioned`, {
         attributes: { "benchmark.granularity": granularity, "db.table_type": "unpartitioned", "benchmark.run": i },
