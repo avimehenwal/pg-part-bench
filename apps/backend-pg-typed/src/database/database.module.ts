@@ -1,17 +1,18 @@
 import { Global, Inject, Module, OnApplicationShutdown } from "@nestjs/common";
-import { ConfigType } from "@nestjs/config";
+import { ConfigService } from "@nestjs/config";
 import { Client } from "pg";
 import { PG_CLIENT } from "./database.constants";
-import { environmentConfig } from "../config/environment.config";
+import { EnvironmentVariables } from "../config/env.validation";
 
 @Global()
 @Module({
   providers: [
     {
       provide: PG_CLIENT,
-      inject: [environmentConfig.KEY],
-      useFactory: async (environment: ConfigType<typeof environmentConfig>) => {
-        const client = new Client({ connectionString: environment.databaseUrl });
+      inject: [ConfigService],
+      useFactory: async (configService: ConfigService<EnvironmentVariables, true>) => {
+        const connectionString = configService.getOrThrow("DATABASE_URL", { infer: true });
+        const client = new Client({ connectionString });
         await client.connect();
         return client;
       },

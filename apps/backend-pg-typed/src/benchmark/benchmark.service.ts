@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import { BenchmarkRepository } from "../repositories/benchmark.repository";
-import { SampleRepository } from "../repositories/sample.repository";
+import { BenchmarkRepository } from "./benchmark.repository";
+import { SampleRepository } from "../sample/sample.repository";
 
 @Injectable()
 export class BenchmarkService {

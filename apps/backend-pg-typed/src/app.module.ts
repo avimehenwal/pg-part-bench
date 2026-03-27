@@ -3,21 +3,17 @@ import { ConfigModule } from "@nestjs/config";
 import { DatabaseModule } from "./database/database.module";
 import { BenchmarkController } from "./benchmark/benchmark.controller";
 import { BenchmarkService } from "./benchmark/benchmark.service";
+import { BenchmarkRepository } from "./benchmark/benchmark.repository";
 import { HealthController } from "./health/health.controller";
-import { BenchmarkRepository } from "./repositories/benchmark.repository";
-import { SampleRepository } from "./repositories/sample.repository";
-import { ScenariosRepository } from "./repositories/scenarios.repository";
 import { ScenariosService } from "./scenarios/scenarios.service";
 import { ScenariosController } from "./scenarios/scenarios.controller";
-import { GranularBenchmarkRepository } from "./repositories/granular_benchmark.repository";
+import { ScenariosRepository } from "./scenarios/scenarios.repository";
 import { GranularBenchmarkService } from "./granular/granular_benchmark.service";
 import { GranularBenchmarkController } from "./granular/granular_benchmark.controller";
-import {
-  environmentConfig,
-  getEnvFilePaths,
-  validateEnvironmentVariables,
-} from "./config/environment.config";
+import { GranularBenchmarkRepository } from "./granular/granular_benchmark.repository";
 import { TracingModule } from "./tracing/tracing.module";
+import { environmentValidationSchema } from "./config/env.validation";
+import { SampleRepository } from "./sample/sample.repository";
 
 @Module({
   imports: [
@@ -25,9 +21,11 @@ import { TracingModule } from "./tracing/tracing.module";
       isGlobal: true,
       cache: true,
       expandVariables: true,
-      envFilePath: getEnvFilePaths(),
-      load: [environmentConfig],
-      validate: validateEnvironmentVariables,
+      envFilePath: ".env.local",
+      validationSchema: environmentValidationSchema,
+      validationOptions: {
+        abortEarly: false,
+      },
     }),
     TracingModule,
     DatabaseModule,

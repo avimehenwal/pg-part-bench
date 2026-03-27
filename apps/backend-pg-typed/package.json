@@ -8,7 +8,7 @@
     "build": "rm -rf dist && tsc",
     "watch": "tsc -w",
     "start": "pnpm run build && node dist/main.js",
-    "dev": "pnpm run watch",
+    "dev": "nest start --watch",
     "type:gen": "dotenv -e ../../.env.local -- npx pgtyped --config=./pgTyped.config.json",
     "type:gen:watch": "dotenv -e ../../.env.local -- npx pgtyped --config=./pgTyped.config.json --watch"
   },
@@ -26,6 +26,7 @@
     "@nestjs/config": "^4.0.3",
     "@nestjs/core": "^11.1.6",
     "@nestjs/platform-express": "^11.1.6",
+    "@nestjs/swagger": "^11.2.6",
     "@opentelemetry/api": "^1.9.1",
     "@opentelemetry/exporter-trace-otlp-http": "^0.214.0",
     "@opentelemetry/resources": "^2.6.1",
@@ -36,8 +37,10 @@
     "@pgtyped/runtime": "^2.4.2",
     "dotenv": "^16.3.1",
     "express": "^5.2.1",
+    "joi": "^18.1.1",
     "pg": "^8.17.2",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.1"
+    "rxjs": "^7.8.1",
+    "swagger-ui-express": "^5.0.1"
   }
 }

@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import { ScenariosRepository, type ScenarioResult } from "../repositories/scenarios.repository";
-import { SampleRepository } from "../repositories/sample.repository";
+import { ScenariosRepository, type ScenarioResult } from "./scenarios.repository";
+import { SampleRepository } from "../sample/sample.repository";
 
 export interface ScenarioMeta {
   id: string;

@@ -1,5 +1,5 @@
 import { Controller, Get } from "@nestjs/common";
-import { SampleRepository } from "../repositories/sample.repository";
+import { SampleRepository } from "../sample/sample.repository";
 
 @Controller("api")
 export class HealthController {

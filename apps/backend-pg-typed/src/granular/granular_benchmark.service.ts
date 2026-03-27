@@ -3,8 +3,8 @@ import {
   GranularBenchmarkRepository,
   type GranularityKey,
   type GranularWindowResult,
-} from "../repositories/granular_benchmark.repository";
-import { SampleRepository } from "../repositories/sample.repository";
+} from "./granular_benchmark.repository";
+import { SampleRepository } from "../sample/sample.repository";
 
 /** Hours before toTs for each named window */
 const WINDOW_HOURS: Record<string, number> = {

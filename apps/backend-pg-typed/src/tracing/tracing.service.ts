@@ -1,28 +1,31 @@
-import { Inject, Injectable, OnApplicationBootstrap, OnApplicationShutdown } from "@nestjs/common";
-import { ConfigType } from "@nestjs/config";
+import { Injectable, OnApplicationBootstrap, OnApplicationShutdown } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
 import { resourceFromAttributes } from "@opentelemetry/resources";
 import { NodeSDK } from "@opentelemetry/sdk-node";
 import { BatchSpanProcessor } from "@opentelemetry/sdk-trace-base";
 import { ATTR_SERVICE_NAME, ATTR_SERVICE_VERSION } from "@opentelemetry/semantic-conventions";
-import { environmentConfig } from "../config/environment.config";
+import { EnvironmentVariables } from "../config/env.validation";
+
+const defaultOtelTracesEndpoint = "http://localhost:4318/v1/traces";
 
 @Injectable()
 export class TracingService implements OnApplicationBootstrap, OnApplicationShutdown {
   private sdk: NodeSDK | undefined;
 
-  constructor(
-    @Inject(environmentConfig.KEY)
-    private readonly environment: ConfigType<typeof environmentConfig>,
-  ) {}
+  constructor(private readonly configService: ConfigService<EnvironmentVariables, true>) {}
 
   async onApplicationBootstrap() {
     if (this.sdk !== undefined) {
       return;
     }
 
+    const otelTracesEndpoint = this.configService.get("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT", { infer: true })
+      ?? this.configService.get("OTEL_EXPORTER_OTLP_ENDPOINT", { infer: true })
+      ?? defaultOtelTracesEndpoint;
+
     const exporter = new OTLPTraceExporter({
-      url: this.environment.otelTracesEndpoint,
+      url: otelTracesEndpoint,
     });
 
     this.sdk = new NodeSDK({
