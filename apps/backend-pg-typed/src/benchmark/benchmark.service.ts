@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { BenchmarkRepository } from "./benchmark.repository";
 import { SampleRepository } from "../sample/sample.repository";
+import { TraceMethod } from "../tracing/trace-method.decorator";
 
 @Injectable()
 export class BenchmarkService {
@@ -9,6 +10,7 @@ export class BenchmarkService {
     private readonly sampleRepository: SampleRepository,
   ) {}
 
+  @TraceMethod("service.benchmark")
   async getBenchmark(params: {
     deviceId: number;
     windowHours: number;

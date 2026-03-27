@@ -1,10 +1,12 @@
 import { BadRequestException, Controller, Get, Query } from "@nestjs/common";
 import { BenchmarkService } from "./benchmark.service";
+import { TraceMethod } from "../tracing/trace-method.decorator";
 
 @Controller("api")
 export class BenchmarkController {
   constructor(private readonly benchmarkService: BenchmarkService) {}
 
+  @TraceMethod("controller.benchmark")
   @Get("benchmark")
   async benchmark(
     @Query("deviceId") deviceIdRaw?: string,

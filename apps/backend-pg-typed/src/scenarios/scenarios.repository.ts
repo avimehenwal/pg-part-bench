@@ -29,6 +29,7 @@ import {
 } from "../types/scenarios.repo.types";
 import { PG_CLIENT } from "../database/database.constants";
 import { getBenchmarkTracer } from "../tracing/instrumentation";
+import { TraceMethod } from "../tracing/trace-method.decorator";
 
 export interface ScenarioTimeParams {
   fromTs: Date;
@@ -116,6 +117,7 @@ export class ScenariosRepository {
     };
   }
 
+  @TraceMethod("repository.scenarios.hourly_avg")
   async runHourlyAvg(params: ScenarioDeviceParams, runs: number): Promise<ScenarioResult> {
     const [uDur, pDur, uPlan, pPlan] = await Promise.all([
       this.timedRun("hourly_avg", "unpartitioned",
@@ -128,6 +130,7 @@ export class ScenariosRepository {
     return this.buildResult(uDur, pDur, uPlan, pPlan);
   }
 
+  @TraceMethod("repository.scenarios.daily_agg")
   async runDailyAgg(params: ScenarioTimeParams, runs: number): Promise<ScenarioResult> {
     const [uDur, pDur, uPlan, pPlan] = await Promise.all([
       this.timedRun("daily_agg", "unpartitioned",
@@ -140,6 +143,7 @@ export class ScenariosRepository {
     return this.buildResult(uDur, pDur, uPlan, pPlan);
   }
 
+  @TraceMethod("repository.scenarios.status_count")
   async runStatusCount(params: ScenarioTimeParams, runs: number): Promise<ScenarioResult> {
     const [uDur, pDur, uPlan, pPlan] = await Promise.all([
       this.timedRun("status_count", "unpartitioned",
@@ -152,6 +156,7 @@ export class ScenariosRepository {
     return this.buildResult(uDur, pDur, uPlan, pPlan);
   }
 
+  @TraceMethod("repository.scenarios.top_devices")
   async runTopDevices(params: ScenarioTimeParams, runs: number): Promise<ScenarioResult> {
     const [uDur, pDur, uPlan, pPlan] = await Promise.all([
       this.timedRun("top_devices", "unpartitioned",
@@ -164,6 +169,7 @@ export class ScenariosRepository {
     return this.buildResult(uDur, pDur, uPlan, pPlan);
   }
 
+  @TraceMethod("repository.scenarios.minute_bucket")
   async runMinuteBucket(params: ScenarioDeviceParams, runs: number): Promise<ScenarioResult> {
     const [uDur, pDur, uPlan, pPlan] = await Promise.all([
       this.timedRun("minute_bucket", "unpartitioned",
@@ -176,6 +182,7 @@ export class ScenariosRepository {
     return this.buildResult(uDur, pDur, uPlan, pPlan);
   }
 
+  @TraceMethod("repository.scenarios.multi_device_hourly")
   async runMultiDeviceHourly(params: ScenarioTimeParams, runs: number): Promise<ScenarioResult> {
     const [uDur, pDur, uPlan, pPlan] = await Promise.all([
       this.timedRun("multi_device_hourly", "unpartitioned",

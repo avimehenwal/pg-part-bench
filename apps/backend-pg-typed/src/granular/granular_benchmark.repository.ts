@@ -25,6 +25,7 @@ import {
 } from "../types/granular_agg.repo.types";
 import { PG_CLIENT } from "../database/database.constants";
 import { getBenchmarkTracer } from "../tracing/instrumentation";
+import { TraceMethod } from "../tracing/trace-method.decorator";
 
 export type GranularityKey = "hourly" | "daily" | "weekly" | "monthly" | "yearly";
 
@@ -53,6 +54,7 @@ type ExplainFn = (params: TimeParams) => Promise<unknown[]>;
 export class GranularBenchmarkRepository {
   constructor(@Inject(PG_CLIENT) private readonly client: Client) {}
 
+  @TraceMethod("repository.granular.run_window")
   async runWindow(
     granularity: GranularityKey,
     params: TimeParams,

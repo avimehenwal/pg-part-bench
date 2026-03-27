@@ -5,6 +5,7 @@ import {
   type GranularWindowResult,
 } from "./granular_benchmark.repository";
 import { SampleRepository } from "../sample/sample.repository";
+import { TraceMethod } from "../tracing/trace-method.decorator";
 
 /** Hours before toTs for each named window */
 const WINDOW_HOURS: Record<string, number> = {
@@ -358,6 +359,7 @@ export class GranularBenchmarkService {
     private readonly sampleRepo: SampleRepository,
   ) {}
 
+  @TraceMethod("service.granular")
   async runAll(params: { runs: number; toTs?: string }): Promise<GranularBenchmarkResponse> {
     const boundsRows = await this.sampleRepo.getTimeBounds();
     const maxTime = boundsRows[0]?.max_time;

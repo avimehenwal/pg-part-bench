@@ -1,10 +1,12 @@
 import { BadRequestException, Controller, Get, Query } from "@nestjs/common";
 import { GranularBenchmarkService } from "./granular_benchmark.service";
+import { TraceMethod } from "../tracing/trace-method.decorator";
 
 @Controller("api")
 export class GranularBenchmarkController {
   constructor(private readonly service: GranularBenchmarkService) {}
 
+  @TraceMethod("controller.granular")
   @Get("granular")
   async granular(
     @Query("runs") runsRaw?: string,

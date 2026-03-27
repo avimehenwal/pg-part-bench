@@ -3,6 +3,7 @@ import { ConfigService } from "@nestjs/config";
 import { Client } from "pg";
 import { PG_CLIENT } from "./database.constants";
 import { EnvironmentVariables } from "../config/env.validation";
+import { instrumentPgClient } from "../tracing/pg-client.instrumentation";
 
 @Global()
 @Module({
@@ -14,6 +15,7 @@ import { EnvironmentVariables } from "../config/env.validation";
         const connectionString = configService.getOrThrow("DATABASE_URL", { infer: true });
         const client = new Client({ connectionString });
         await client.connect();
+        instrumentPgClient(client);
         return client;
       },
     },

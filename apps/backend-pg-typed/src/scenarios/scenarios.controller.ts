@@ -1,10 +1,12 @@
 import { BadRequestException, Controller, Get, Query } from "@nestjs/common";
 import { ScenariosService } from "./scenarios.service";
+import { TraceMethod } from "../tracing/trace-method.decorator";
 
 @Controller("api")
 export class ScenariosController {
   constructor(private readonly scenariosService: ScenariosService) {}
 
+  @TraceMethod("controller.scenarios")
   @Get("scenarios")
   async scenarios(
     @Query("deviceId") deviceIdRaw?: string,

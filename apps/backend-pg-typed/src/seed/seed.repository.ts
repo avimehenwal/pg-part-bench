@@ -1,6 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { Client } from "pg";
 import { PG_CLIENT } from "../database/database.constants";
+import { TraceMethod } from "../tracing/trace-method.decorator";
 
 export interface SeedResult {
   csvPath: string;
@@ -13,6 +14,7 @@ export interface SeedResult {
 export class SeedRepository {
   constructor(@Inject(PG_CLIENT) private readonly client: Client) {}
 
+  @TraceMethod("repository.seed.reseed")
   async reseedFromCsv(csvPath: string): Promise<SeedResult> {
     const startedAt = Date.now();
     const escapedCsvPath = csvPath.replace(/'/g, "''");

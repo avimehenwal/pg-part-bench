@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { ScenariosRepository, type ScenarioResult } from "./scenarios.repository";
 import { SampleRepository } from "../sample/sample.repository";
+import { TraceMethod } from "../tracing/trace-method.decorator";
 
 export interface ScenarioMeta {
   id: string;
@@ -70,6 +71,7 @@ export class ScenariosService {
     private readonly sampleRepository: SampleRepository,
   ) {}
 
+  @TraceMethod("service.scenarios")
   async runAllScenarios(params: {
     deviceId: number;
     windowHours: number;
