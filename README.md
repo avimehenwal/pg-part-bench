@@ -4,6 +4,10 @@
 
 ---
 
+## Dashboard
+
+![Dashboard](./asset/pg-part-bench-dashboard.png)
+
 ## High-Level Design
 
 ```mermaid
