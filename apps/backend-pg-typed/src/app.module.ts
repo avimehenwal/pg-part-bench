@@ -14,6 +14,9 @@ import { GranularBenchmarkRepository } from "./granular/granular_benchmark.repos
 import { TracingModule } from "./tracing/tracing.module";
 import { environmentValidationSchema } from "./config/env.validation";
 import { SampleRepository } from "./sample/sample.repository";
+import { SeedController } from "./seed/seed.controller";
+import { SeedService } from "./seed/seed.service";
+import { SeedRepository } from "./seed/seed.repository";
 
 @Module({
   imports: [
@@ -30,11 +33,19 @@ import { SampleRepository } from "./sample/sample.repository";
     TracingModule,
     DatabaseModule,
   ],
-  controllers: [BenchmarkController, ScenariosController, GranularBenchmarkController, HealthController],
+  controllers: [
+    BenchmarkController,
+    ScenariosController,
+    GranularBenchmarkController,
+    HealthController,
+    SeedController,
+  ],
   providers: [
     BenchmarkService,
     BenchmarkRepository,
     SampleRepository,
+    SeedService,
+    SeedRepository,
     ScenariosRepository,
     ScenariosService,
     GranularBenchmarkRepository,
