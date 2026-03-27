@@ -6,7 +6,10 @@
   "scripts": {
     "db:up": "pnpm --filter setup db:up",
     "db:down": "pnpm --filter setup db:down",
+    "dev": "pnpm --filter setup db:dev",
+    "stop": "pnpm --filter setup stop",
     "db:reset": "pnpm --filter setup db:reset",
+    "db:dev": "pnpm --filter setup db:dev",
     "db:seed:file": "pnpm --filter setup db:seed:file",
     "db:seed": "pnpm --filter setup db:seed",
     "db:provision": "pnpm --filter setup db:provision",

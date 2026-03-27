@@ -1,19 +1,19 @@
-import "./tracing/instrumentation";
 import "reflect-metadata";
+import { ConfigType } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
 import { AppModule } from "./app.module";
-import { loadEnvFiles } from "./common/env";
+import { environmentConfig } from "./config/environment.config";
 
 async function bootstrap() {
-  loadEnvFiles();
-
   const app = await NestFactory.create(AppModule, {
     cors: true,
   });
+  app.enableShutdownHooks();
 
-  const port = Number(process.env.API_PORT ?? 4000);
-  await app.listen(port);
-  console.log(`Benchmark API listening on port ${port}`);
+  const environment = app.get<ConfigType<typeof environmentConfig>>(environmentConfig.KEY);
+
+  await app.listen(environment.apiPort);
+  console.log(`Benchmark API listening on port ${environment.apiPort}`);
 }
 
 bootstrap().catch((error) => {

@@ -142,6 +142,8 @@ pnpm install
 ### 3 — Start infrastructure
 
 ```bash
+pnpm db:dev      # starts PostgreSQL, starts Jaeger, ensures seed CSV exists, then reseeds both tables
+pnpm stop        # gracefully stops all compose services for this workspace
 pnpm db:up       # PostgreSQL 16 on :5433
 pnpm jaeger:up   # Jaeger all-in-one on :16686 (OTLP HTTP :4318)
 ```

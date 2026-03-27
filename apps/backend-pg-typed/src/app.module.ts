@@ -1,4 +1,5 @@
 import { Module } from "@nestjs/common";
+import { ConfigModule } from "@nestjs/config";
 import { DatabaseModule } from "./database/database.module";
 import { BenchmarkController } from "./benchmark/benchmark.controller";
 import { BenchmarkService } from "./benchmark/benchmark.service";
@@ -11,9 +12,26 @@ import { ScenariosController } from "./scenarios/scenarios.controller";
 import { GranularBenchmarkRepository } from "./repositories/granular_benchmark.repository";
 import { GranularBenchmarkService } from "./granular/granular_benchmark.service";
 import { GranularBenchmarkController } from "./granular/granular_benchmark.controller";
+import {
+  environmentConfig,
+  getEnvFilePaths,
+  validateEnvironmentVariables,
+} from "./config/environment.config";
+import { TracingModule } from "./tracing/tracing.module";
 
 @Module({
-  imports: [DatabaseModule],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      cache: true,
+      expandVariables: true,
+      envFilePath: getEnvFilePaths(),
+      load: [environmentConfig],
+      validate: validateEnvironmentVariables,
+    }),
+    TracingModule,
+    DatabaseModule,
+  ],
   controllers: [BenchmarkController, ScenariosController, GranularBenchmarkController, HealthController],
   providers: [
     BenchmarkService,

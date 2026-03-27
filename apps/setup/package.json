@@ -6,7 +6,9 @@
   "scripts": {
     "db:up": "docker compose --env-file ../../.env.local up -d --wait postgres",
     "db:down": "docker compose --env-file ../../.env.local down",
+    "stop": "docker compose --env-file ../../.env.local down",
     "db:reset": "docker compose --env-file ../../.env.local down -v && docker compose --env-file ../../.env.local up -d --wait postgres",
+    "db:dev": "pnpm db:up && pnpm jaeger:up && pnpm db:seed:file && pnpm db:seed",
     "db:seed:file": "bash ./db/generate-seed-csv.sh",
     "db:seed": "bash ./db/seed-from-csv.sh",
     "db:provision": "pnpm db:reset && pnpm db:seed",
